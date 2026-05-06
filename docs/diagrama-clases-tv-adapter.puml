@@ -1,0 +1,80 @@
+@startuml diagrama-clases-tv-adapter
+' Diagrama de clases: control de TV + patrón Adapter (SmartPhone)
+' Renderizar con: PlantUML extension en VS Code/Cursor, o https://www.plantuml.com/plantuml
+
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam shadowing false
+title Dispositivos de manipulación de TV — Adapter (SmartPhone)
+
+package "org.example.devices.tv" {
+  interface DispositivoManipulacionTV {
+    + encender(): void
+    + apagar(): void
+    + manipularVolumen(delta: int): void
+    + cambiarEntrada(entrada: String): void
+  }
+
+  class ControlInfrarrojo <<implementación clásica>> {
+    - modelo: String
+    __
+    + encender(): void
+    + apagar(): void
+    + manipularVolumen(delta: int): void
+    + cambiarEntrada(entrada: String): void
+  }
+
+  class PanelTV <<implementación clásica>> {
+    - ubicacion: String
+    __
+    + encender(): void
+    + apagar(): void
+    + manipularVolumen(delta: int): void
+    + cambiarEntrada(entrada: String): void
+  }
+
+  ControlInfrarrojo ..|> DispositivoManipulacionTV
+  PanelTV ..|> DispositivoManipulacionTV
+}
+
+package "org.example.devices.tv.wifi" {
+  class SmartPhone <<adaptado>> {
+    - nombre: String
+    __
+    + iniciarAplicacion(): void
+    + escanearDispositivosEnLaRed(): void
+    + seleccionarDispositivo(): void
+    + iniciarDispositivo(): void
+    + detenerDispositivo(): void
+    + manipularVolumen(delta: int): void
+    + cambiarEntrada(entrada: String): void
+  }
+
+  note right of SmartPhone
+    No implementa DispositivoManipulacionTV:
+    interfaz y flujo (WiFi + app) distintos.
+  end note
+}
+
+package "org.example.devices.tv.adapters" {
+  class SmartPhoneAdapter <<Adapter>> {
+    - phone: SmartPhone
+    __
+    + encender(): void
+    + apagar(): void
+    + manipularVolumen(delta: int): void
+    + cambiarEntrada(entrada: String): void
+  }
+
+  SmartPhoneAdapter ..|> DispositivoManipulacionTV
+  SmartPhoneAdapter o-- SmartPhone : delega / traduce\nsecuencia WiFi
+}
+
+note bottom of SmartPhoneAdapter
+  **Patrón Adapter**
+  Implementa el target (DispositivoManipulacionTV)
+  y envuelve un SmartPhone, traduciendo cada operación
+  a: iniciarAplicacion → escanear → seleccionar → acción final.
+end note
+
+@enduml
